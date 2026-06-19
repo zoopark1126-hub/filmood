@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Filmood (필무드) - 영화의 섬세한 감성과 분위기를 기록하는 리뷰 로그</title>
+    <meta name="description" content="대형 플랫폼의 정형화된 장르 분류에서 벗어나, 사용자가 영화를 보고 느낀 사소하고 섬세한 감정과 분위기 중심의 리뷰를 남기고 나만의 감성 취향 영화를 찾아보세요.">
+    <!-- Font Stylesheet Link -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Header Navigation -->
+    <header>
+        <div class="nav-container">
+            <a href="#" class="logo" id="logoLink">
+                Filmood <span class="logo-sub">나만의 감성 영화 기록장</span>
+            </a>
+            <button class="write-review-trigger-btn" id="btnTriggerAddMovie" style="background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border-color); box-shadow: none;">+ 영화 추가</button>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main>
+        <!-- Mood / Emotion Filtering Section -->
+        <section class="filter-section">
+            <h1 class="section-title">지금 당신이 <span>기억하고 싶은 영화의 분위기</span>는 어떤가요?</h1>
+            <div class="mood-filter-container" id="moodFilterContainer">
+                <button class="filter-btn active" data-mood="all" id="btnFilterAll">전체 보기</button>
+                <button class="filter-btn" data-mood="따뜻한" id="btnFilterWarm">#따뜻한</button>
+                <button class="filter-btn" data-mood="쓸쓸한" id="btnFilterLonely">#쓸쓸한</button>
+                <button class="filter-btn" data-mood="몽환적인" id="btnFilterDreamy">#몽환적인</button>
+                <button class="filter-btn" data-mood="여운이남는" id="btnFilterLingering">#여운이남는</button>
+                <button class="filter-btn" data-mood="긴장감넘치는" id="btnFilterTense">#긴장감넘치는</button>
+                <button class="filter-btn" data-mood="잔잔한" id="btnFilterCalm">#잔잔한</button>
+                <button class="filter-btn" data-mood="설레는" id="btnFilterFluttering">#설레는</button>
+                <button class="filter-btn" data-mood="유쾌한" id="btnFilterCheerful">#유쾌한</button>
+                <button class="filter-btn" data-mood="웅장한" id="btnFilterGrand">#웅장한</button>
+            </div>
+        </section>
+
+        <!-- Movie List Grid -->
+        <section class="movie-list-section">
+            <div class="movie-grid" id="movieGrid">
+                <!-- Movie cards will be dynamically rendered here via app.js -->
+            </div>
+        </section>
+    </main>
+
+    <!-- Modal 1: Movie Details & Existing Reviews -->
+    <div class="modal-overlay" id="detailModalOverlay">
+        <div class="modal-content" id="detailModalContent">
+            <button class="modal-close-btn" id="btnDetailClose" aria-label="닫기">&times;</button>
+            <div class="detail-grid">
+                <!-- Left Pane: Movie info -->
+                <div class="detail-left">
+                    <div class="detail-poster-wrapper">
+                        <img src="" alt="영화 포스터" class="detail-poster" id="detailPoster">
+                    </div>
+                    <h2 class="detail-title" id="detailTitle">영화 제목</h2>
+                    <p class="detail-meta-info" id="detailMetaInfo">감독 • 개봉년도</p>
+                    <div class="detail-rating-wrapper">
+                        <div class="detail-stars" id="detailStarDisplay">★★★★★</div>
+                        <div class="detail-score-text" id="detailAverageScore">0.0</div>
+                        <div class="detail-review-count" id="detailReviewCount">리뷰 0개</div>
+                    </div>
+                    <button class="write-review-trigger-btn" id="btnDeleteMovie" style="background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3); color: #ef4444; margin-top: 1.25rem; box-shadow: none; font-size: 0.85rem; padding: 0.5rem 1.2rem; width: 100%; max-width: 280px;">영화 삭제</button>
+                </div>
+
+                <!-- Right Pane: Mood Stats & Reviews Scroll -->
+                <div class="detail-right">
+                    <!-- Emotion / Mood Breakdown Stats -->
+                    <h3 class="detail-section-label">감정/분위기 투표 분포</h3>
+                    <div class="mood-stats-container" id="moodStatsContainer">
+                        <!-- Mood progress bars will be rendered here dynamically -->
+                    </div>
+
+                    <!-- Reviews List -->
+                    <div class="reviews-header-row">
+                        <h3 class="detail-section-label" style="margin-bottom: 0;">남겨진 기록들</h3>
+                        <button class="write-review-trigger-btn" id="btnTriggerWriteReview">리뷰 남기기</button>
+                    </div>
+                    <div class="reviews-scroll-area" id="reviewsScrollArea">
+                        <!-- User reviews will be appended here dynamically -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 2: Leave a Review Form -->
+    <div class="modal-overlay" id="writeModalOverlay">
+        <div class="modal-content write-modal-content" id="writeModalContent">
+            <button class="modal-close-btn" id="btnWriteClose" aria-label="닫기">&times;</button>
+            <h2 class="write-modal-title" id="writeModalMovieTitle">영화 리뷰 작성</h2>
+            
+            <form id="reviewForm" onsubmit="return false;">
+                <!-- Step 2: Rating Star Picker -->
+                <div class="form-group">
+                    <label class="form-label">이 영화의 분위기는 어땠나요? <span>(별점 선택)</span></label>
+                    <div class="star-selector" id="starSelectorContainer">
+                        <input type="radio" id="star5" name="rating" value="5" class="star-input"><label for="star5" class="star-label-btn">★</label>
+                        <input type="radio" id="star4" name="rating" value="4" class="star-input"><label for="star4" class="star-label-btn">★</label>
+                        <input type="radio" id="star3" name="rating" value="3" class="star-input"><label for="star3" class="star-label-btn">★</label>
+                        <input type="radio" id="star2" name="rating" value="2" class="star-input"><label for="star2" class="star-label-btn">★</label>
+                        <input type="radio" id="star1" name="rating" value="1" class="star-input"><label for="star1" class="star-label-btn">★</label>
+                    </div>
+                </div>
+
+                <!-- Step 3: Mood Hashtags Selection -->
+                <div class="form-group">
+                    <label class="form-label">영화에서 느낀 감정/분위기를 모두 선택해주세요 <span>(중복 선택 가능)</span></label>
+                    <div class="mood-select-grid" id="moodCheckboxGrid">
+                        <!-- Chekbox tags generated here -->
+                        <div class="tag-option">
+                            <input type="checkbox" id="tag_warm" value="따뜻한" class="tag-checkbox">
+                            <label for="tag_warm" class="tag-checkbox-label mood-warm">#따뜻한</label>
+                        </div>
+                        <div class="tag-option">
+                            <input type="checkbox" id="tag_lonely" value="쓸쓸한" class="tag-checkbox">
+                            <label for="tag_lonely" class="tag-checkbox-label mood-lonely">#쓸쓸한</label>
+                        </div>
+                        <div class="tag-option">
+                            <input type="checkbox" id="tag_dreamy" value="몽환적인" class="tag-checkbox">
+                            <label for="tag_dreamy" class="tag-checkbox-label mood-dreamy">#몽환적인</label>
+                        </div>
+                        <div class="tag-option">
+                            <input type="checkbox" id="tag_lingering" value="여운이남는" class="tag-checkbox">
+                            <label for="tag_lingering" class="tag-checkbox-label mood-lingering">#여운이남는</label>
+                        </div>
+                        <div class="tag-option">
+                            <input type="checkbox" id="tag_tense" value="긴장감넘치는" class="tag-checkbox">
+                            <label for="tag_tense" class="tag-checkbox-label mood-tense">#긴장감넘치는</label>
+                        </div>
+                        <div class="tag-option">
+                            <input type="checkbox" id="tag_calm" value="잔잔한" class="tag-checkbox">
+                            <label for="tag_calm" class="tag-checkbox-label mood-calm">#잔잔한</label>
+                        </div>
+                        <div class="tag-option">
+                            <input type="checkbox" id="tag_fluttering" value="설레는" class="tag-checkbox">
+                            <label for="tag_fluttering" class="tag-checkbox-label mood-fluttering">#설레는</label>
+                        </div>
+                        <div class="tag-option">
+                            <input type="checkbox" id="tag_cheerful" value="유쾌한" class="tag-checkbox">
+                            <label for="tag_cheerful" class="tag-checkbox-label mood-cheerful">#유쾌한</label>
+                        </div>
+                        <div class="tag-option">
+                            <input type="checkbox" id="tag_grand" value="웅장한" class="tag-checkbox">
+                            <label for="tag_grand" class="tag-checkbox-label mood-grand">#웅장한</label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 4: Text Review -->
+                <div class="form-group">
+                    <label for="txtReviewContent" class="form-label">당신이 느낀 사소하고 섬세한 감정을 한 줄 평으로 담아주세요</label>
+                    <div class="review-textarea-wrapper">
+                        <textarea id="txtReviewContent" class="review-textarea" placeholder="영화를 본 후 당신에게 남겨진 무드와 사소한 생각들을 편하게 적어주세요. (최대 100자)" maxlength="100"></textarea>
+                        <span class="char-counter" id="lblCharCount">0/100</span>
+                    </div>
+                </div>
+
+                <!-- Step 5: Save -->
+                <button type="button" class="submit-btn" id="btnSubmitReview">기록 등록하기</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal 3: Add New Movie Form -->
+    <div class="modal-overlay" id="addMovieModalOverlay">
+        <div class="modal-content write-modal-content" id="addMovieContent">
+            <button class="modal-close-btn" id="btnAddMovieClose" aria-label="닫기">&times;</button>
+            <h2 class="write-modal-title">새로운 영화 등록</h2>
+            
+            <form id="addMovieForm" onsubmit="return false;">
+                <div class="form-group">
+                    <label for="addMovieTitle" class="form-label">영화 제목 *</label>
+                    <input type="text" id="addMovieTitle" class="review-textarea" style="height: 45px; padding: 0 0.85rem;" placeholder="예: 비포 선라이즈" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="addMovieDirector" class="form-label">감독 *</label>
+                    <input type="text" id="addMovieDirector" class="review-textarea" style="height: 45px; padding: 0 0.85rem;" placeholder="예: 리처드 링클레이터" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="addMovieYear" class="form-label">개봉 연도 *</label>
+                    <input type="number" id="addMovieYear" class="review-textarea" style="height: 45px; padding: 0 0.85rem;" placeholder="예: 1995" min="1800" max="2100" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="addMoviePosterUrl" class="form-label">포스터 이미지 URL <span>(비워두면 감성 그라데이션이 적용됩니다)</span></label>
+                    <input type="url" id="addMoviePosterUrl" class="review-textarea" style="height: 45px; padding: 0 0.85rem;" placeholder="https://example.com/poster.jpg">
+                </div>
+
+                <div class="form-group">
+                    <label for="addMovieDescription" class="form-label">영화 소개 한 줄</label>
+                    <textarea id="addMovieDescription" class="review-textarea" style="height: 80px;" placeholder="영화에 대한 짧은 소개나 줄거리를 적어주세요. (최대 60자)" maxlength="60"></textarea>
+                </div>
+
+                <button type="button" class="submit-btn" id="btnSubmitAddMovie">영화 등록하기</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <p>&copy; 2026 Filmood. 영화의 공기마저 기억하고 싶은 기록자들을 위해.</p>
+        <p style="margin-top: 0.5rem; opacity: 0.6;">코딩 에이전트 Antigravity의 도움을 받아 로컬스토리지 기반으로 제작되었습니다.</p>
+    </footer>
+
+    <!-- App Logic Script Link -->
+    <script src="app.js"></script>
+</body>
+</html>
